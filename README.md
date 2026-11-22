@@ -6,6 +6,7 @@ The radios that can be set in OmniRig are automatically detected, and their mode
 
 ★2026/Nov/19 changed Timer set up time.
 Changed from a fixed 1-second timer to allow setting any timer from 1 to 60 seconds using NumericUpDown.
+
 ★2026/Nov/22 OmniRig Library version display.
 Display the OmniRig library version set to be used (like 1.0 or 2.1) after the identification information of 
 OmniRig library versions 1.0 and 2.1 in read-only mode of the main form name for two units.
