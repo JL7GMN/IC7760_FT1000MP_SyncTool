@@ -1,7 +1,7 @@
 ﻿Option Strict Off
 Imports OmniRig
 Public Class Form1
-    'V1　タイマー追加版
+    'V1　タイマー追加版の修正
     Private OmniRig As OmniRigX
 
     Private Sub Form1_Load(
@@ -11,12 +11,23 @@ Public Class Form1
         Timer1.Interval = CInt(NumericUpDown1.Value) * 1000
 
         Try
-            ' Me.Text = "IC-7760 ⇔ FT-1000MP Sync Tool"
 
             OmniRig = New OmniRigX()
 
-            'OmniRigデータ取り込みタイミング合わせるために1秒待つ
-            Threading.Thread.Sleep(1200)
+            Dim n As Integer = 0
+
+            Do While n < 20
+
+                Application.DoEvents()
+
+                If OmniRig.Rig1.FreqA > 0 Then Exit Do
+
+                Threading.Thread.Sleep(200)
+
+                n += 1
+
+            Loop
+
             Application.DoEvents()
 
             Dim r1 As RigX = OmniRig.Rig1
@@ -25,8 +36,27 @@ Public Class Form1
             Dim mode1 As String = OmniRig.Rig1.Mode.ToString
             Dim mode2 As String = OmniRig.Rig2.Mode.ToString
 
-            'Me.Text = "IC-7760 ⇔ FT-1000MP Sync Tool"
-            Me.Text = r1.RigType.ToString & " ⇒ " & r2.RigType.ToString & " Sync Tool"
+            Dim omniv As String
+            omniv = OmniRig.SoftwareVersion
+            'MsgBox(omniv)
+            Select Case omniv
+                Case "65556"
+                    Me.Text = r1.RigType &
+                            " ⇒ " &
+                            r2.RigType &
+                            " Sync Tool [OmniRig Lib 1.0]"
+                Case "131073"
+                    Me.Text = r1.RigType &
+                            " ⇒ " &
+                            r2.RigType &
+                            " Sync Tool [OmniRig Lib 2.1]"
+                Case Else
+                    Me.Text &= " [OmniRig Unknown: " & omniv.ToString() & "]"
+                    Me.Text = r1.RigType &
+                            " ⇒ " &
+                            r2.RigType &
+                            " Sync Tool [OmniRig Unknown: " & omniv.ToString() & "]"
+            End Select
 
             Dim mode1Name As String = GetModeName(mode1)
             Dim mode2Name As String = GetModeName(mode2)
@@ -232,44 +262,6 @@ Public Class Form1
 
     End Sub
 
-
-
-    'Private Sub btnSync_Click(
-    'sender As Object,
-    'e As EventArgs) Handles btnSync.Click
-
-    '    Try
-
-    '        Dim offset As Integer
-
-    '        Integer.TryParse(txtOffset.Text, offset)
-
-    '        Dim masterFreq As Integer
-
-    '        masterFreq = OmniRig.Rig1.FreqA
-
-    '        Dim targetFreq As Integer
-
-    '        targetFreq = masterFreq + offset
-
-    '        OmniRig.Rig2.SetSimplexMode(targetFreq)
-
-    '        Application.DoEvents()
-
-    '        Threading.Thread.Sleep(1000)
-
-    '        UpdateDisplay()
-
-    '        'lblStatus.Text = "同期完了"
-    '        lblStatus.Text = "同期完了 " & Format(Now, "        HH:mm:ss")
-
-    '    Catch ex As Exception
-
-    '        MessageBox.Show(ex.Message)
-
-    '    End Try
-
-    'End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
         If MessageBox.Show(
