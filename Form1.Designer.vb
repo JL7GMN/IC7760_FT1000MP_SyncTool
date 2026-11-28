@@ -31,14 +31,15 @@ Partial Class Form1
         GroupBox1 = New GroupBox()
         lblclientmode = New Label()
         lblunit = New Label()
+        lblmastermode = New Label()
         lblRig2 = New Label()
         lblOffset = New Label()
         lblRig1 = New Label()
-        lblmastermode = New Label()
         Button1 = New Button()
         btnRefresh = New Button()
         lblCondition = New Label()
         GroupBox3 = New GroupBox()
+        Button2 = New Button()
         btnOffsetClear = New Button()
         GroupBox4 = New GroupBox()
         GroupBox2 = New GroupBox()
@@ -146,6 +147,15 @@ Partial Class Form1
         lblunit.TabIndex = 9
         lblunit.Text = "[Hz]"
         ' 
+        ' lblmastermode
+        ' 
+        lblmastermode.AutoSize = True
+        lblmastermode.Location = New Point(322, 28)
+        lblmastermode.Name = "lblmastermode"
+        lblmastermode.Size = New Size(58, 21)
+        lblmastermode.TabIndex = 2
+        lblmastermode.Text = "Label5"
+        ' 
         ' lblRig2
         ' 
         lblRig2.AutoSize = True
@@ -174,15 +184,6 @@ Partial Class Form1
         lblRig1.Size = New Size(52, 21)
         lblRig1.TabIndex = 5
         lblRig1.Text = "Rig1 : "
-        ' 
-        ' lblmastermode
-        ' 
-        lblmastermode.AutoSize = True
-        lblmastermode.Location = New Point(322, 28)
-        lblmastermode.Name = "lblmastermode"
-        lblmastermode.Size = New Size(58, 21)
-        lblmastermode.TabIndex = 2
-        lblmastermode.Text = "Label5"
         ' 
         ' Button1
         ' 
@@ -219,6 +220,7 @@ Partial Class Form1
         ' 
         ' GroupBox3
         ' 
+        GroupBox3.Controls.Add(Button2)
         GroupBox3.Controls.Add(btnOffsetClear)
         GroupBox3.Controls.Add(btnSync)
         GroupBox3.Controls.Add(Button1)
@@ -230,14 +232,25 @@ Partial Class Form1
         GroupBox3.TabStop = False
         GroupBox3.Text = "メニュー"
         ' 
+        ' Button2
+        ' 
+        Button2.BackColor = SystemColors.ButtonHighlight
+        Button2.FlatStyle = FlatStyle.Popup
+        Button2.Location = New Point(6, 132)
+        Button2.Name = "Button2"
+        Button2.Size = New Size(119, 32)
+        Button2.TabIndex = 9
+        Button2.Text = "Rig1モードセット"
+        Button2.UseVisualStyleBackColor = False
+        ' 
         ' btnOffsetClear
         ' 
         btnOffsetClear.BackColor = Color.FromArgb(CByte(255), CByte(255), CByte(192))
         btnOffsetClear.FlatStyle = FlatStyle.Popup
         btnOffsetClear.Font = New Font("Yu Gothic UI", 12F, FontStyle.Bold, GraphicsUnit.Point, CByte(128))
-        btnOffsetClear.Location = New Point(6, 102)
+        btnOffsetClear.Location = New Point(6, 89)
         btnOffsetClear.Name = "btnOffsetClear"
-        btnOffsetClear.Size = New Size(120, 50)
+        btnOffsetClear.Size = New Size(120, 32)
         btnOffsetClear.TabIndex = 8
         btnOffsetClear.Text = "オフセットクリア"
         btnOffsetClear.UseVisualStyleBackColor = False
@@ -370,5 +383,6 @@ Partial Class Form1
     Friend WithEvents Label1 As Label
     Friend WithEvents lblclientmode As Label
     Friend WithEvents lblmastermode As Label
+    Friend WithEvents Button2 As Button
 
 End Class

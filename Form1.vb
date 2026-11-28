@@ -19,6 +19,7 @@ Public Class Form1
             Do While n < 20
 
                 Application.DoEvents()
+                '        MsgBox(OmniRig.Rig1.FreqA)
 
                 If OmniRig.Rig1.FreqA > 0 Then Exit Do
 
@@ -307,5 +308,20 @@ Public Class Form1
 
     End Sub
 
+    Private Sub Button2_Click(
+    sender As Object,
+    e As EventArgs) Handles Button2.Click
+
+        Using f As New Form2
+
+            Me.Hide()
+
+            f.ShowDialog()
+
+            Me.Show()
+
+        End Using
+
+    End Sub
 
 End Class
