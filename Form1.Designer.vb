@@ -278,7 +278,7 @@ Partial Class Form1
         GroupBox2.Size = New Size(196, 85)
         GroupBox2.TabIndex = 13
         GroupBox2.TabStop = False
-        GroupBox2.Text = "自動更新設定"
+        GroupBox2.Text = "全自動同期"
         ' 
         ' Label2
         ' 
@@ -313,9 +313,9 @@ Partial Class Form1
         chkAutoUpdate.AutoSize = True
         chkAutoUpdate.Location = New Point(17, 23)
         chkAutoUpdate.Name = "chkAutoUpdate"
-        chkAutoUpdate.Size = New Size(93, 25)
+        chkAutoUpdate.Size = New Size(109, 25)
         chkAutoUpdate.TabIndex = 0
-        chkAutoUpdate.Text = "自動更新"
+        chkAutoUpdate.Text = "全自動同期"
         chkAutoUpdate.UseVisualStyleBackColor = True
         ' 
         ' GroupBox5

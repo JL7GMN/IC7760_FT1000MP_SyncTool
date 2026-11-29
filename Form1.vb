@@ -4,9 +4,7 @@ Public Class Form1
     'V1　タイマー追加版の修正
     Private OmniRig As OmniRigX
 
-    Private Sub Form1_Load(
-    sender As Object,
-    e As EventArgs) Handles MyBase.Load
+    Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
 
         Timer1.Interval = CInt(NumericUpDown1.Value) * 1000
 
@@ -45,18 +43,18 @@ Public Class Form1
                     Me.Text = r1.RigType &
                             " ⇒ " &
                             r2.RigType &
-                            " Sync Tool [OmniRig Lib 1.0]"
+                            " AUTO Sync Tool [OmniRig Lib 1.0]"
                 Case "131073"
                     Me.Text = r1.RigType &
                             " ⇒ " &
                             r2.RigType &
-                            " Sync Tool [OmniRig Lib 2.1]"
+                            " AUTO Sync Tool [OmniRig Lib 2.1]"
                 Case Else
                     Me.Text &= " [OmniRig Unknown: " & omniv.ToString() & "]"
                     Me.Text = r1.RigType &
                             " ⇒ " &
                             r2.RigType &
-                            " Sync Tool [OmniRig Unknown: " & omniv.ToString() & "]"
+                            " AUTO Sync Tool [OmniRig Unknown: " & omniv.ToString() & "]"
             End Select
 
             Dim mode1Name As String = GetModeName(mode1)
@@ -79,7 +77,7 @@ Public Class Form1
                 FormatFreq(r2.FreqA) &
                 " MHz"
 
-            lblStatus.Text = "OmniRig接続OK" & Format(Now, " HH:mm:ss")
+            lblStatus.Text = "OmniRig接続OK" & Format(Now, "   HH:mm:ss")
 
             txtOffset.Text = "0"
 
@@ -94,36 +92,44 @@ Public Class Form1
 
     End Sub
 
-    Private Sub chkAutoUpdate_CheckedChanged(
-    sender As Object,
-    e As EventArgs) Handles chkAutoUpdate.CheckedChanged
+    Private Sub chkAutoUpdate_CheckedChanged(sender As Object, e As EventArgs) Handles chkAutoUpdate.CheckedChanged
 
         Timer1.Enabled = chkAutoUpdate.Checked
-
-        'チェックボックスにチェック無い時は手動更新ボタン押下可能にする
+        'checkboxのチェック状態に応じてボタンの有効/無効を切り替える
+        '全自動同期ボタン
         btnRefresh.Enabled = Not chkAutoUpdate.Checked
+        'SYNCボタン
+        btnSync.Enabled = Not chkAutoUpdate.Checked
 
-        lblStatus.Text = "手動更新"
-
-    End Sub
-
-    Private Sub Timer1_Tick(
-    sender As Object,
-    e As EventArgs) Handles Timer1.Tick
-
-        UpdateDisplay()
         If chkAutoUpdate.Checked Then
 
-            lblStatus.Text =
-                "自動更新" & Format(Now, "         HH:mm:ss")
+            SyncRig()
+
+            lblStatus.Text = "全自動同期中" & Format(Now, "        HH:mm:ss")
+
+        Else
+
+            lblStatus.Text = "手動モード"
 
         End If
 
     End Sub
 
-    Private Sub NumericUpDown1_ValueChanged(
-    sender As Object,
-    e As EventArgs) Handles NumericUpDown1.ValueChanged
+    Private Sub Timer1_Tick(sender As Object, e As EventArgs) Handles Timer1.Tick
+
+        If chkAutoUpdate.Checked Then
+
+            SyncRig(True)
+
+        Else
+
+            UpdateDisplay()
+
+        End If
+
+    End Sub
+
+    Private Sub NumericUpDown1_ValueChanged(sender As Object, e As EventArgs) Handles NumericUpDown1.ValueChanged
 
         Timer1.Interval = Math.Max(1, CInt(NumericUpDown1.Value)) * 1000
 
@@ -221,9 +227,25 @@ Public Class Form1
         End Try
     End Sub
 
-    Private Sub btnSync_Click(
-    sender As Object,
-    e As EventArgs) Handles btnSync.Click
+    Private Sub btnSync_Click(sender As Object, e As EventArgs) Handles btnSync.Click
+
+        SyncRig(False)
+
+    End Sub
+
+    Private Sub SyncRig(Optional AutoMode As Boolean = False)
+
+        Dim r1 As RigX = OmniRig.Rig1
+        Dim r2 As RigX = OmniRig.Rig2
+        Dim modeName As String
+        modeName = ""
+        modeName = GetModeName(OmniRig.Rig1.Mode.ToString)
+        'Me.lblmastermode.Text = modeName1
+        Me.lblmastermode.Text = modeName
+        modeName = ""
+        modeName = GetModeName(OmniRig.Rig2.Mode.ToString)
+        'Me.lblclientmode.Text = modeName2
+        Me.lblclientmode.Text = modeName
 
         Try
 
@@ -231,33 +253,34 @@ Public Class Form1
 
             Integer.TryParse(txtOffset.Text, offset)
 
-            Dim masterFreq As Integer
+            Dim targetFreq As Integer =
+                OmniRig.Rig1.FreqA + offset
 
-            masterFreq = OmniRig.Rig1.FreqA
+            'モード同期
+            If OmniRig.Rig2.Mode <> OmniRig.Rig1.Mode Then
 
-            Dim targetFreq As Integer
+                OmniRig.Rig2.Mode = OmniRig.Rig1.Mode
 
-            targetFreq = masterFreq + offset
+                Threading.Thread.Sleep(1000)
+
+            End If
 
             '周波数同期
             OmniRig.Rig2.SetSimplexMode(targetFreq)
 
-            'モード同期
-            If OmniRig.Rig2.Mode <> OmniRig.Rig1.Mode Then
-                OmniRig.Rig2.Mode = OmniRig.Rig1.Mode
-            End If
-
-            Application.DoEvents()
-
-            Threading.Thread.Sleep(1000)
+            Threading.Thread.Sleep(500)
 
             UpdateDisplay()
 
-            lblStatus.Text = "同期完了 " & Format(Now, "HH:mm:ss")
+            If AutoMode Then
+                lblStatus.Text = "全自動同期中" & Format(Now, "        HH:mm:ss")
+            Else
+                lblStatus.Text = "手動同期完了" & Format(Now, "        HH:mm:ss")
+            End If
 
         Catch ex As Exception
 
-            MessageBox.Show(ex.Message)
+            lblStatus.Text = ex.Message
 
         End Try
 
@@ -290,7 +313,7 @@ Public Class Form1
 
             UpdateDisplay()
 
-            lblStatus.Text = "手動更新" & Format(Now, "         HH:mm:ss")
+            lblStatus.Text = "手動更新" & Format(Now, "                HH:mm:ss")
 
         Catch ex As Exception
 

@@ -87,6 +87,7 @@ Public Class Form2
         End Try
 
     End Sub
+
     Private Omni As OmniRigX
 
     Private Sub UpdateTitle()
