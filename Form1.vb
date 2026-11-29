@@ -4,9 +4,16 @@ Public Class Form1
     'V1　タイマー追加版の修正
     Private OmniRig As OmniRigX
 
+    'マスターRig1の変化時のみ通信する方式用
+    Private PrevMasterFreq As Integer = -1
+    Private PrevMasterMode As Integer = -1
+
+    'Debug用フラグ　Trueで表示　Falseで非表示
+    Private Const DEBUG_SYNC As Boolean = True
+
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
 
-        Timer1.Interval = CInt(NumericUpDown1.Value) * 1000
+        Timer1.Interval = CInt(NumericUpDown1.Value * 1000D)
 
         Try
 
@@ -103,6 +110,9 @@ Public Class Form1
 
         If chkAutoUpdate.Checked Then
 
+            PrevMasterFreq = -1
+            PrevMasterMode = -1
+
             SyncRig()
 
             lblStatus.Text = "全自動同期中" & Format(Now, "        HH:mm:ss")
@@ -119,7 +129,7 @@ Public Class Form1
 
         If chkAutoUpdate.Checked Then
 
-            SyncRig(True)
+            SyncRig()
 
         Else
 
@@ -131,7 +141,7 @@ Public Class Form1
 
     Private Sub NumericUpDown1_ValueChanged(sender As Object, e As EventArgs) Handles NumericUpDown1.ValueChanged
 
-        Timer1.Interval = Math.Max(1, CInt(NumericUpDown1.Value)) * 1000
+        Timer1.Interval = CInt(NumericUpDown1.Value * 1000D)
 
     End Sub
 
@@ -229,23 +239,13 @@ Public Class Form1
 
     Private Sub btnSync_Click(sender As Object, e As EventArgs) Handles btnSync.Click
 
-        SyncRig(False)
+        SyncRig()
+
+        'SyncRig(False)
 
     End Sub
 
-    Private Sub SyncRig(Optional AutoMode As Boolean = False)
-
-        Dim r1 As RigX = OmniRig.Rig1
-        Dim r2 As RigX = OmniRig.Rig2
-        Dim modeName As String
-        modeName = ""
-        modeName = GetModeName(OmniRig.Rig1.Mode.ToString)
-        'Me.lblmastermode.Text = modeName1
-        Me.lblmastermode.Text = modeName
-        modeName = ""
-        modeName = GetModeName(OmniRig.Rig2.Mode.ToString)
-        'Me.lblclientmode.Text = modeName2
-        Me.lblclientmode.Text = modeName
+    Private Sub SyncRig()
 
         Try
 
@@ -253,29 +253,63 @@ Public Class Form1
 
             Integer.TryParse(txtOffset.Text, offset)
 
+            Dim masterFreq As Integer =
+            OmniRig.Rig1.FreqA
+
             Dim targetFreq As Integer =
-                OmniRig.Rig1.FreqA + offset
+            masterFreq + offset
 
-            'モード同期
-            If OmniRig.Rig2.Mode <> OmniRig.Rig1.Mode Then
+            Dim masterMode As Integer =
+            OmniRig.Rig1.Mode
 
-                OmniRig.Rig2.Mode = OmniRig.Rig1.Mode
+            Dim needSync As Boolean = False
 
-                Threading.Thread.Sleep(1000)
+            'モード変化判定
+            If masterMode <> PrevMasterMode Then
+                'DEBUG_SYNC True でDebug.Print部表示
+                If DEBUG_SYNC Then
+                    Debug.Print("MODE SEND " &
+                                GetModeName(OmniRig.Rig1.Mode.ToString()) &
+                                    " (" & OmniRig.Rig1.Mode & ")")
+                End If
+
+                OmniRig.Rig2.Mode = masterMode
+
+                PrevMasterMode = masterMode
+
+                needSync = True
+
+                Threading.Thread.Sleep(200)
 
             End If
 
-            '周波数同期
-            OmniRig.Rig2.SetSimplexMode(targetFreq)
+            '周波数変化判定
+            If masterFreq <> PrevMasterFreq Then
+                'DEBUG_SYNC True でDebug.Print部表示
+                If DEBUG_SYNC Then
+                    Debug.Print("FREQ SEND " &
+                            FormatFreq(targetFreq) &
+                            " " &
+                            Format(Now, "HH:mm:ss"))
+                End If
 
-            Threading.Thread.Sleep(500)
+
+                OmniRig.Rig2.SetSimplexMode(targetFreq)
+
+                PrevMasterFreq = masterFreq
+
+                needSync = True
+
+            End If
 
             UpdateDisplay()
 
-            If AutoMode Then
-                lblStatus.Text = "全自動同期中" & Format(Now, "        HH:mm:ss")
-            Else
-                lblStatus.Text = "手動同期完了" & Format(Now, "        HH:mm:ss")
+            If needSync Then
+
+                lblStatus.Text =
+                "全自動同期中      " &
+                Format(Now, "HH:mm:ss")
+
             End If
 
         Catch ex As Exception
@@ -285,7 +319,6 @@ Public Class Form1
         End Try
 
     End Sub
-
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
         If MessageBox.Show(

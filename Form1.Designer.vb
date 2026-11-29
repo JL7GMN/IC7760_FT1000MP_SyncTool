@@ -300,13 +300,15 @@ Partial Class Form1
         ' 
         ' NumericUpDown1
         ' 
+        NumericUpDown1.DecimalPlaces = 1
+        NumericUpDown1.Increment = New Decimal(New Integer() {1, 0, 0, 65536})
         NumericUpDown1.Location = New Point(113, 50)
-        NumericUpDown1.Maximum = New Decimal(New Integer() {60, 0, 0, 0})
-        NumericUpDown1.Minimum = New Decimal(New Integer() {1, 0, 0, 0})
+        NumericUpDown1.Maximum = New Decimal(New Integer() {100, 0, 0, 65536})
+        NumericUpDown1.Minimum = New Decimal(New Integer() {1, 0, 0, 65536})
         NumericUpDown1.Name = "NumericUpDown1"
         NumericUpDown1.Size = New Size(43, 29)
         NumericUpDown1.TabIndex = 1
-        NumericUpDown1.Value = New Decimal(New Integer() {1, 0, 0, 0})
+        NumericUpDown1.Value = New Decimal(New Integer() {5, 0, 0, 65536})
         ' 
         ' chkAutoUpdate
         ' 
@@ -331,6 +333,7 @@ Partial Class Form1
         ' 
         ' Timer1
         ' 
+        Timer1.Interval = 500
         ' 
         ' Form1
         ' 
