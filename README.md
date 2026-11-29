@@ -18,3 +18,11 @@ OmniRig library versions 1.0 and 2.1 in read-only mode of the main form name for
 ・It functions and adds it to all automatic synchronization
 ・Status indication improvement
 ・It is form name partial change to Auto Sync Tool
+
+★2026/Nov/30 V1.10
+- Made update interval settings support decimals (0.1 sec to 10.0 sec)
+- Send frequency sync only when changes occur
+- Send mode sync only when changes occur
+- Added serial communication debug display
+- Reduced CAT communication load
+- Improved fully automatic sync processing
